@@ -1,0 +1,157 @@
+{% extends 'layout.html'%}
+
+{%block style%}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/chat.css') }}" />
+{%endblock style%}
+
+{% block content %}
+<div id="chatbot" class="chatbot">
+  <!-- Left Profile Panel -->
+  <div id="chatbot-profile" class="chatbot-profile">
+    <img src="{{url_for('static',filename='images/chatbot.png')}}" id="chatbot-image"
+      class="rounded-circle border border-secondary my-4 mx-auto d-block"
+      style="width: 15.625rem; height: 15.625rem" />
+    <div class="container d-grid gap-3 px-5">
+      <a class="btn btn-outline-info btn-lg" href="{{url_for('main.about')}}">About us 🤖</a>
+
+      <button type="button" class="btn btn-lg btn-info" data-bs-toggle="popover" data-bs-title="Help"
+        data-bs-placement="top"
+        data-bs-content="Start chatting or select a topic/test. Avoid typos (we use autocorrect!). This is an AI-based mental health chatbot, not a substitute for real help.">
+        Need Help?
+      </button>
+
+      <button type="button" class="btn btn-lg btn-info" data-bs-toggle="popover" data-bs-title="Subjects"
+        data-bs-placement="bottom"
+        data-bs-content="I can talk about Stress, Anxiety, Depression, Self-care, Mindfulness, Sleep, Trauma, and more.">
+        Subject
+      </button>
+
+      <div class="text-center text-muted small">
+        Contact: <strong>mentalhealthsupport@email.com</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Main Area -->
+  <div class="chat-area">
+    <main id="main-chat" class="main-chat">
+      {% if current_user.is_authenticated and messages %}
+      {% for message in messages %}
+      {% if message.sender == 'user' %}
+      <div class="chat right-msg">
+        <img src="{{url_for('static', filename='profile_images/' + current_user.profile_image)}}" class="chat-image" />
+        <div class="chat-bubble">
+          <div class="chat-info">
+            <div class="chat-info-name">You</div>
+            <div class="chat-info-time">{{ message.timestamp.strftime('%d/%m/%Y, %H:%M') }}</div>
+          </div>
+          <div class="chat-text">{{ message.message }}</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="chat left-msg">
+        <img src="{{url_for('static', filename='images/chatbot.png')}}" class="chat-image" />
+        <div class="chat-bubble">
+          <div class="chat-info">
+            <div class="chat-info-name">Mental Health Chatbot</div>
+            <div class="chat-info-time">{{ message.timestamp.strftime('%d/%m/%Y, %H:%M') }}</div>
+          </div>
+          <div class="chat-text">{{ message.message }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+      <hr />
+      {% endif %}
+
+      <!-- Welcome Message -->
+      <p class="text-muted text-center mb-2">Today</p>
+      <div class="chat left-msg">
+        <img src="{{url_for('static',filename='images/chatbot.png')}}" class="chat-image" />
+        <div class="chat-bubble">
+          <div class="chat-info">
+            <div class="chat-info-name">Mental Health Chatbot</div>
+            <div class="chat-info-time">**:**</div>
+          </div>
+          {% if current_user.is_authenticated %}
+          <div class="chat-text">
+            Hi <strong>{{current_user.username}}</strong>, welcome back! 😊<br><br>
+            I'm here to chat and help. Remember, I'm not a replacement for real therapy — just a first step!
+          </div>
+          {% else %}
+          <div class="chat-text">
+            Hello there! 👋<br><br>
+            I’m your Mental Health Chatbot. Feel free to explore topics, take self-tests, or do mindfulness exercises.<br>
+            If you're feeling low, professional help is always recommended.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+
+    <!-- Auto-scroll chat to bottom -->
+    <script>
+      let element = document.getElementById("main-chat");
+      setTimeout(() => {
+        element.scrollTop = element.scrollHeight;
+      }, 100);
+    </script>
+
+    <!-- Bottom Toolbar (Topics, Tests, Exercises) -->
+    <div>
+      <div class="tools border-top border-info gap-3">
+        <div class="btn-group dropup">
+          <button type="button" class="btn btn-outline-info dropdown-toggle" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Topics 📜
+          </button>
+          <ul class="dropdown-menu">
+            {% for topic in topics.topics %}
+            <li><button class="dropdown-item" onclick="responseTopic('{{ topic.title }}')">{{ topic.title }}</button>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="btn-group dropup">
+          <button type="button" class="btn btn-outline-info dropdown-toggle" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Tests 📝
+          </button>
+          <ul class="dropdown-menu">
+            {% for test in tests.tests %}
+            <li><button class="dropdown-item" onclick="responseTest('{{ test.title }}')">{{ test.title }}</button></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="btn-group dropup">
+          <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Mindfulness 🎧
+          </button>
+          <ul class="dropdown-menu">
+            {% for exercise in mindfulness_exercises.mindfulness_exercises %}
+            <li>
+              <button class="dropdown-item" onclick="responseExercise('{{ exercise.title }}')">
+                {{ exercise.title }}
+              </button>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Input Field -->
+      <form id="message-form" class="chat-inputarea"
+        image_file="{{ current_user.profile_image if current_user.is_authenticated else 'default.jpg'}}">
+        <input type="text" class="chat-input" id="textInput" autocomplete="off" placeholder="Enter your message..." />
+        <button type="submit" class="btn btn-outline-info">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Include message submission and JS logic -->
+  {% include "chat/send_function.html" %}
+</div>
+{% endblock content %}

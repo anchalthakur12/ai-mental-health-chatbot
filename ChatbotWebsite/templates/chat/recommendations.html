@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="fw-bold text-info">
+    Recommended Specialists for {{ test_type | capitalize }} ({{ severity | capitalize }})
+  </h2>
+
+  {% if matches and matches|length > 0 %}
+    <div class="row row-cols-1 row-cols-md-2 g-4 mt-4">
+      {% for p in matches %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ p.name }}</h5>
+            <p class="card-text">Specialist in <strong>{{ p.specialization }}</strong></p>
+            <p class="card-text">Recommended for <strong>{{ p.severity_level }}</strong> cases</p>
+            {% if p.location %}
+              <p class="card-text"><strong>Location:</strong> {{ p.location }}</p>
+            {% endif %}
+            <a href="{{ p.contact_link }}" class="btn btn-outline-info" target="_blank">Contact / Book</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="mt-4 text-muted">No matching specialists found for this condition and severity. Please try again later.</p>
+  {% endif %}
+</div>
+{% endblock %}
